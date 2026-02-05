@@ -1,0 +1,390 @@
+import { ReactElement, createElement, useCallback, useMemo } from "react";
+import { DeloriesDateContainerProps } from "../typings/DelorieDate";
+import DatePicker from "react-datepicker";
+
+// Custom hooks
+import { useDateSelection } from "./hooks/useDateSelection";
+import { useDateBoundaries } from "./hooks/useDateBoundaries";
+
+// Utilities
+import { parseCommaSeparatedDates } from "./utils/dateParsers";
+import { buildFinalDateFormat, formatWeekDay } from "./utils/dateFormatters";
+import {
+    buildContainerClass,
+    buildInputClass,
+    buildLabelClass,
+    buildCalendarClass,
+    calculateWidthDefaults,
+    buildInputWrapperStyle
+} from "./utils/classNameBuilders";
+
+// Config and styles
+import "./config/locales";
+import "react-datepicker/dist/react-datepicker.css";
+import "./ui/DelorieDate.css";
+
+export function DelorieDate(props: DeloriesDateContainerProps): ReactElement {
+    // Compute min/max date boundaries
+    const { minDate, maxDate } = useDateBoundaries({
+        minDateType: props.minDateType,
+        minDate: props.minDate,
+        minDateExpression: props.minDateExpression,
+        maxDateType: props.maxDateType,
+        maxDate: props.maxDate,
+        maxDateExpression: props.maxDateExpression
+    });
+
+    // Determine if widget is editable
+    const isEditable = useMemo(() => {
+        if (props.editable === "never") {
+            return false;
+        }
+        return props.dateAttribute.status === "available" && !props.dateAttribute.readOnly;
+    }, [props.editable, props.dateAttribute.status, props.dateAttribute.readOnly]);
+
+    // Manage date selection with updateOnClose support
+    const dateSelection = useDateSelection({
+        updateOnClose: props.updateOnClose,
+        selectsRange: props.selectsRange,
+        isEditable,
+        dateAttribute: props.dateAttribute,
+        startDateAttribute: props.startDateAttribute,
+        endDateAttribute: props.endDateAttribute,
+        onChangeAction: props.onChangeAction
+    });
+
+    // Parse comma-separated date strings to Date arrays
+    const excludeDates = useMemo(
+        () => parseCommaSeparatedDates(props.excludeDates?.value),
+        [props.excludeDates?.value]
+    );
+
+    const includeDates = useMemo(
+        () => parseCommaSeparatedDates(props.includeDates?.value),
+        [props.includeDates?.value]
+    );
+
+    const highlightDates = useMemo(
+        () => parseCommaSeparatedDates(props.highlightDates?.value),
+        [props.highlightDates?.value]
+    );
+
+    // Build final date format with optional day of week prefix
+    const finalDateFormat = useMemo(
+        () => buildFinalDateFormat(props.dateFormat, props.dateFormatPreset, props.showDayOfWeek),
+        [props.dateFormat, props.dateFormatPreset, props.showDayOfWeek]
+    );
+
+    // Handle calendar open
+    const handleCalendarOpen = useCallback(() => {
+        dateSelection.handleCalendarOpen();
+        if (props.onCalendarOpenAction?.canExecute) {
+            props.onCalendarOpenAction.execute();
+        }
+    }, [props.onCalendarOpenAction, dateSelection]);
+
+    // Handle calendar close
+    const handleCalendarClose = useCallback(() => {
+        dateSelection.handleCalendarClose();
+        if (props.onCalendarCloseAction?.canExecute) {
+            props.onCalendarCloseAction.execute();
+        }
+    }, [props.onCalendarCloseAction, dateSelection]);
+
+    // Weekday formatter
+    const weekDayFormatter = useCallback(
+        (nameOfDay: string): string => formatWeekDay(nameOfDay, props.weekDayFormat),
+        [props.weekDayFormat]
+    );
+
+    // Calculate width based on selectsRange and user settings
+    const { defaultMin, defaultMax } = calculateWidthDefaults(props.selectsRange);
+    const minWidth = props.minWidth || defaultMin;
+    const maxWidth = props.maxWidth || defaultMax;
+
+    // Build CSS classes
+    const containerClass = buildContainerClass(
+        props.labelPosition,
+        props.showIcon,
+        props.iconPosition,
+        props.containerClassName
+    );
+
+    const inputClassName = buildInputClass(isEditable, props.readOnly, props.class, props.className);
+
+    const calendarClass = buildCalendarClass(props.calendarClassName);
+
+    const labelClass = buildLabelClass(props.labelClassName);
+
+    // Generate unique ID for accessibility
+    const inputId = `${props.name}-input`;
+
+    // Input wrapper style with width constraints
+    const inputWrapperStyle = buildInputWrapperStyle(minWidth, maxWidth);
+    const handleChange = useCallback(
+        (date: Date | [Date | null, Date | null] | null) => {
+            if (!isEditable) {
+                return;
+            }
+
+            // If updateOnClose is enabled, store the date temporarily
+            if (props.updateOnClose) {
+                setTempDate(date);
+                return;
+            }
+
+            // Otherwise, update immediately
+            if (props.selectsRange && Array.isArray(date)) {
+                // Handle range selection
+                const [start, end] = date;
+                if (props.startDateAttribute && start) {
+                    props.startDateAttribute.setValue(start);
+                }
+                if (props.endDateAttribute && end) {
+                    props.endDateAttribute.setValue(end);
+                }
+            } else if (date instanceof Date) {
+                // Handle single date selection
+                props.dateAttribute.setValue(date);
+            } else if (date === null) {
+                // Clear selection
+                props.dateAttribute.setValue(undefined);
+            }
+
+            // Execute onChange action
+            if (props.onChangeAction && props.onChangeAction.canExecute) {
+                props.onChangeAction.execute();
+            }
+        },
+        [
+            isEditable,
+            props.updateOnClose,
+            props.selectsRange,
+            props.dateAttribute,
+            props.startDateAttribute,
+            props.endDateAttribute,
+            props.onChangeAction
+        ]
+    );
+
+    // Handle calendar open
+    const handleCalendarOpen = useCallback(() => {
+        isCalendarOpen.current = true;
+        if (props.onCalendarOpenAction && props.onCalendarOpenAction.canExecute) {
+            props.onCalendarOpenAction.execute();
+        }
+    }, [props.onCalendarOpenAction]);
+
+    // Handle calendar close
+    const handleCalendarClose = useCallback(() => {
+        isCalendarOpen.current = false;
+
+        // If updateOnClose is enabled, commit the temporary date now
+        if (props.updateOnClose && tempDate !== undefined) {
+            if (props.selectsRange && Array.isArray(tempDate)) {
+                // Handle range selection
+                const [start, end] = tempDate;
+                if (props.startDateAttribute && start) {
+                    props.startDateAttribute.setValue(start);
+                }
+                if (props.endDateAttribute && end) {
+                    props.endDateAttribute.setValue(end);
+                }
+            } else if (tempDate instanceof Date) {
+                // Handle single date selection
+                props.dateAttribute.setValue(tempDate);
+            } else if (tempDate === null) {
+                // Clear selection
+                props.dateAttribute.setValue(undefined);
+            }
+
+            // Execute onChange action after committing
+            if (props.onChangeAction && props.onChangeAction.canExecute) {
+                props.onChangeAction.execute();
+            }
+
+            // Reset temp date
+            setTempDate(undefined);
+        }
+
+        if (props.onCalendarCloseAction && props.onCalendarCloseAction.canExecute) {
+            props.onCalendarCloseAction.execute();
+        }
+    }, [
+        props.updateOnClose,
+        props.onCalendarCloseAction,
+        props.onChangeAction,
+        props.selectsRange,
+        props.dateAttribute,
+        props.startDateAttribute,
+        props.endDateAttribute,
+        tempDate
+    ]);
+
+    // Get the selected date(s)
+    const getSelected = (): Date | [Date | null, Date | null] | null | undefined => {
+        // If updateOnClose is enabled and we have a temp date while calendar is open, use it for display
+        if (props.updateOnClose && isCalendarOpen.current && tempDate !== undefined) {
+            return tempDate;
+        }
+
+        // Otherwise use the actual attribute values
+        if (props.selectsRange) {
+            const start = props.startDateAttribute?.value || null;
+            const end = props.endDateAttribute?.value || null;
+            return [start, end];
+        }
+        return props.dateAttribute.value;
+    };
+
+    // Determine weekday format
+    const formatWeekDay = (nameOfDay: string): string => {
+        switch (props.weekDayFormat) {
+            case "narrow":
+                return nameOfDay.charAt(0);
+            case "short":
+                return nameOfDay.slice(0, 3);
+            case "long":
+            default:
+                return nameOfDay;
+        }
+    };
+
+    // Build className
+    const inputClassName = classNames("delorie-date-input", props.class, props.className, {
+        "delorie-date-disabled": !isEditable,
+        "delorie-date-readonly": props.readOnly
+    });
+
+    const calendarClass = classNames("delorie-date-calendar", props.calendarClassName);
+
+    // Generate unique ID for accessibility
+    const inputId = `${props.name}-input`;
+
+    // Calculate width based on selectsRange and user settings
+    const defaultWidth = props.selectsRange ? 300 : 200;
+    const minWidth = props.minWidth || defaultWidth;
+    const maxWidth = props.maxWidth || (props.selectsRange ? 500 : 400);
+
+    // Container class based on label position and custom classes
+    const containerClass = classNames(
+        "delorie-date-container",
+        {
+            "delorie-date-horizontal": props.labelPosition === "left",
+            "delorie-date-vertical": props.labelPosition === "top",
+            "delorie-date-icon-left": props.showIcon && props.iconPosition === "left",
+            "delorie-date-icon-right": props.showIcon && props.iconPosition === "right"
+        },
+        props.containerClassName
+    );
+
+    // Label class with custom classes
+    const labelClass = classNames("delorie-date-label", props.labelClassName);
+
+    // Convert preset to format string
+    const getFormatFromPreset = (preset: string): string => {
+        switch (preset) {
+            case "us_standard": return "MM/dd/yyyy";
+            case "us_with_time": return "MM/dd/yyyy h:mm aa";
+            case "us_24h_time": return "MM/dd/yyyy HH:mm";
+            case "european": return "dd/MM/yyyy";
+            case "european_with_time": return "dd/MM/yyyy HH:mm";
+            case "iso": return "yyyy-MM-dd";
+            case "iso_with_time": return "yyyy-MM-dd HH:mm";
+            case "written_short": return "MMM dd, yyyy";
+            case "written_full": return "MMMM do, yyyy";
+            case "written_with_day": return "EEE, MMM dd, yyyy";
+            case "written_full_day": return "EEEE, MMMM d, yyyy";
+            case "time_12h": return "h:mm aa";
+            case "time_24h": return "HH:mm";
+            default: return "MM/dd/yyyy";
+        }
+    };
+
+    // Build final date format with optional day of week prefix
+    const finalDateFormat = useMemo(() => {
+        // Use custom format if provided, otherwise use preset
+        const baseFormat = props.dateFormat || getFormatFromPreset(props.dateFormatPreset);
+        
+        // Add day of week prefix if requested and not already in format
+        if (props.showDayOfWeek === "abbreviated" && !baseFormat.includes("EEE")) {
+            return `EEE, ${baseFormat}`;
+        } else if (props.showDayOfWeek === "full" && !baseFormat.includes("EEEE")) {
+            return `EEEE, ${baseFormat}`;
+        }
+        return baseFormat;
+    }, [props.dateFormat, props.dateFormatPreset, props.showDayOfWeek]);
+
+    // Input wrapper style with width constraints
+    const inputWrapperStyle = {
+        minWidth: `${minWidth}px`,
+        maxWidth: `${maxWidth}px`,
+        width: "100%"
+    };
+
+    // Custom icon component
+    const customIconComponent = props.customIcon ? (
+        <span dangerouslySetInnerHTML={{ __html: props.customIcon }} />
+    ) : undefined;
+
+    return (
+        <div className={containerClass}>
+            {props.label && (
+                <label htmlFor={inputId} className={labelClass}>
+                    {props.label}
+                </label>
+            )}
+            <div className="delorie-date-input-wrapper" style={inputWrapperStyle}>
+                <DatePicker
+                    id={inputId}
+                    // Date & Time Behavior
+                    selected={getSelected() as Date}
+                    onChange={handleChange as any}
+                    minDate={getMinDate}
+                    maxDate={getMaxDate}
+                    excludeDates={excludeDates}
+                    includeDates={includeDates}
+                    showTimeSelect={props.showTimeSelect}
+                    showTimeSelectOnly={props.showTimeSelectOnly}
+                    timeIntervals={props.timeIntervals}
+                    dateFormat={finalDateFormat}
+                    locale={props.locale}
+                    // UI & Display
+                    placeholderText={props.placeholderText}
+                    className={inputClassName}
+                    calendarClassName={calendarClass}
+                    inline={props.inline}
+                    showIcon={props.showIcon}
+                    icon={customIconComponent}
+                    withPortal={props.withPortal}
+                    showMonthDropdown={props.showMonthDropdown}
+                    showYearDropdown={props.showYearDropdown}
+                    scrollableYearDropdown={props.scrollableYearDropdown}
+                    yearDropdownItemNumber={props.yearDropdownItemNumber}
+                    // Range Selection
+                    selectsRange={props.selectsRange}
+                    startDate={props.startDateAttribute?.value}
+                    endDate={props.endDateAttribute?.value}
+                    // Accessibility & Interaction
+                    disabled={!isEditable}
+                    readOnly={props.readOnly}
+                    shouldCloseOnSelect={props.shouldCloseOnSelect}
+                    showWeekNumbers={props.showWeekNumbers}
+                    isClearable={props.isClearable && isEditable}
+                    autoFocus={props.autoFocus}
+                    tabIndex={props.tabIndex}
+                    // Advanced
+                    highlightDates={highlightDates}
+                    onCalendarOpen={handleCalendarOpen}
+                    onCalendarClose={handleCalendarClose}
+                    fixedHeight={props.fixedHeight}
+                    showPopperArrow={props.showPopperArrow}
+                    todayButton={props.todayButton || undefined}
+                    formatWeekDay={formatWeekDay}
+                    monthsShown={props.monthsShown}
+                    showPreviousMonths={props.showPreviousMonths}
+                />
+            </div>
+        </div>
+    );
+}

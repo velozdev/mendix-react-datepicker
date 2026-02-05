@@ -1,0 +1,255 @@
+/* Delorie-Dates Custom Styling */
+
+.delorie-date-container {
+    position: relative;
+    display: flex;
+    width: 100%;
+}
+
+/* Vertical layout (label above input) */
+.delorie-date-vertical {
+    flex-direction: column;
+}
+
+/* Horizontal layout (label to left of input) */
+.delorie-date-horizontal {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+}
+
+.delorie-date-horizontal .delorie-date-label {
+    margin-bottom: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.delorie-date-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+}
+
+.delorie-date-input-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+.delorie-date-input {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+    background-color: #fff;
+    background-image: none;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.delorie-date-input:focus {
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.delorie-date-disabled {
+    background-color: #e9ecef;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.delorie-date-readonly {
+    background-color: #f8f9fa;
+    cursor: default;
+}
+
+/* Icon positioning */
+.delorie-date-icon-left .react-datepicker__input-container input {
+    padding-left: 35px;
+    padding-right: 12px;
+}
+
+.delorie-date-icon-right .react-datepicker__input-container input {
+    padding-left: 12px;
+    padding-right: 35px;
+}
+
+.delorie-date-icon-left .react-datepicker__calendar-icon {
+    left: 10px;
+    right: auto;
+}
+
+.delorie-date-icon-right .react-datepicker__calendar-icon {
+    right: 10px;
+    left: auto;
+}
+
+/* Calendar Customization */
+.delorie-date-calendar {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.delorie-date-calendar .react-datepicker__header {
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #aeaeae;
+}
+
+.delorie-date-calendar .react-datepicker__current-month {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #333;
+}
+
+.delorie-date-calendar .react-datepicker__day-name {
+    color: #666;
+    font-weight: 500;
+}
+
+.delorie-date-calendar .react-datepicker__day--selected,
+.delorie-date-calendar .react-datepicker__day--keyboard-selected {
+    background-color: #007bff;
+    color: #fff;
+    border-radius: 4px;
+}
+
+.delorie-date-calendar .react-datepicker__day--selected:hover,
+.delorie-date-calendar .react-datepicker__day--keyboard-selected:hover {
+    background-color: #0056b3;
+}
+
+.delorie-date-calendar .react-datepicker__day:hover {
+    background-color: #e9ecef;
+    border-radius: 4px;
+}
+
+.delorie-date-calendar .react-datepicker__day--highlighted {
+    background-color: #fff3cd;
+    color: #856404;
+    border-radius: 4px;
+}
+
+.delorie-date-calendar .react-datepicker__day--in-range {
+    background-color: #d4edff;
+    color: #333;
+}
+
+.delorie-date-calendar .react-datepicker__day--range-start,
+.delorie-date-calendar .react-datepicker__day--range-end {
+    background-color: #007bff;
+    color: #fff;
+}
+
+.delorie-date-calendar .react-datepicker__day--disabled {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.delorie-date-calendar .react-datepicker__day--outside-month {
+    color: #999;
+}
+
+/* Time Picker Styling */
+.delorie-date-calendar .react-datepicker__time-container {
+    border-left: 1px solid #aeaeae;
+}
+
+.delorie-date-calendar .react-datepicker__time-list-item--selected {
+    background-color: #007bff !important;
+    color: #fff !important;
+    font-weight: 600;
+}
+
+.delorie-date-calendar .react-datepicker__time-list-item:hover {
+    background-color: #e9ecef !important;
+}
+
+/* Today Button */
+.delorie-date-calendar .react-datepicker__today-button {
+    background-color: #f7f7f7;
+    border-top: 1px solid #aeaeae;
+    cursor: pointer;
+    text-align: center;
+    padding: 10px 0;
+    color: #007bff;
+    font-weight: 500;
+}
+
+.delorie-date-calendar .react-datepicker__today-button:hover {
+    background-color: #e9ecef;
+}
+
+/* Portal Mode */
+.react-datepicker__portal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+/* Inline Mode */
+.delorie-date-container .react-datepicker--inline {
+    border: 1px solid #aeaeae;
+    border-radius: 4px;
+}
+
+/* Week Numbers */
+.delorie-date-calendar .react-datepicker__week-number {
+    color: #666;
+    font-weight: 500;
+}
+
+/* Dropdowns */
+.delorie-date-calendar .react-datepicker__month-dropdown,
+.delorie-date-calendar .react-datepicker__year-dropdown {
+    background-color: #fff;
+    border: 1px solid #aeaeae;
+    border-radius: 4px;
+}
+
+.delorie-date-calendar .react-datepicker__month-option:hover,
+.delorie-date-calendar .react-datepicker__year-option:hover {
+    background-color: #e9ecef;
+}
+
+.delorie-date-calendar .react-datepicker__month-option--selected,
+.delorie-date-calendar .react-datepicker__year-option--selected {
+    background-color: #007bff;
+    color: #fff;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .delorie-date-container {
+        width: 100%;
+    }
+    
+    .delorie-date-calendar {
+        font-size: 14px;
+    }
+}
+
+/* Loading State */
+.delorie-date-loading {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Error State */
+.delorie-date-error {
+    border-color: #dc3545;
+}
+
+.delorie-date-error:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}

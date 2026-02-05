@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<widget id="com.mendix.widget.custom.deloriedate.DelorieDate" pluginWidget="true" needsEntityContext="true" 
+        offlineCapable="true" supportedPlatform="Web" xmlns="http://www.mendix.com/widget/1.0/" 
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+        xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>Delorie-Dates</name>
+    <description>Advanced date and time picker with extensive customization options</description>
+    <icon/>
+    <properties>
+        <!-- Date and Time Behavior -->
+        <propertyGroup caption="Date and Time Behavior">
+            <property key="dateAttribute" type="attribute">
+                <caption>Date Attribute</caption>
+                <description>For SINGLE date selection only (ignored when Range Selection is enabled)</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            
+            <property key="minDateType" type="enumeration" defaultValue="none">
+                <caption>Minimum Date Type</caption>
+                <description>How to set the minimum selectable date</description>
+                <enumerationValues>
+                    <enumerationValue key="none">None (no restriction)</enumerationValue>
+                    <enumerationValue key="attribute">From Attribute</enumerationValue>
+                    <enumerationValue key="expression">From Expression</enumerationValue>
+                </enumerationValues>
+            </property>
+            
+            <property key="minDate" type="attribute" required="false">
+                <caption>Minimum Date Attribute</caption>
+                <description>Attribute containing minimum selectable date</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            
+            <property key="minDateExpression" type="expression" required="false">
+                <caption>Minimum Date Expression</caption>
+                <description>Expression returning minimum date (ISO string or Date). Examples: "[%CurrentDateTime%]", "formatDateTime(addDays([%CurrentDateTime%], -30), 'yyyy-MM-dd')"</description>
+                <returnType type="String"/>
+            </property>
+            
+            <property key="maxDateType" type="enumeration" defaultValue="none">
+                <caption>Maximum Date Type</caption>
+                <description>How to set the maximum selectable date</description>
+                <enumerationValues>
+                    <enumerationValue key="none">None (no restriction)</enumerationValue>
+                    <enumerationValue key="attribute">From Attribute</enumerationValue>
+                    <enumerationValue key="expression">From Expression</enumerationValue>
+                </enumerationValues>
+            </property>
+            
+            <property key="maxDate" type="attribute" required="false">
+                <caption>Maximum Date Attribute</caption>
+                <description>Attribute containing maximum selectable date</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            
+            <property key="maxDateExpression" type="expression" required="false">
+                <caption>Maximum Date Expression</caption>
+                <description>Expression returning maximum date (ISO string or Date). Examples: "[%CurrentDateTime%]", "formatDateTime(addDays([%CurrentDateTime%], 365), 'yyyy-MM-dd')"</description>
+                <returnType type="String"/>
+            </property>
+            
+            <property key="showTimeSelect" type="boolean" defaultValue="false">
+                <caption>Show Time Select</caption>
+                <description>Enable time selection</description>
+            </property>
+            
+            <property key="showTimeSelectOnly" type="boolean" defaultValue="false">
+                <caption>Time Only Mode</caption>
+                <description>Show only time picker (no date)</description>
+            </property>
+            
+            <property key="timeIntervals" type="integer" defaultValue="30">
+                <caption>Time Intervals (minutes)</caption>
+                <description>Time interval in minutes</description>
+            </property>
+            
+            <property key="dateFormatPreset" type="enumeration" defaultValue="us_standard">
+                <caption>Date Format Preset</caption>
+                <description>Choose a common date format (use Custom Format Override for advanced patterns)</description>
+                <enumerationValues>
+                    <enumerationValue key="us_standard">US Standard (02/05/2024)</enumerationValue>
+                    <enumerationValue key="us_with_time">US with Time (02/05/2024 3:30 PM)</enumerationValue>
+                    <enumerationValue key="us_24h_time">US with 24h Time (02/05/2024 15:30)</enumerationValue>
+                    <enumerationValue key="european">European (05/02/2024)</enumerationValue>
+                    <enumerationValue key="european_with_time">European with Time (05/02/2024 15:30)</enumerationValue>
+                    <enumerationValue key="iso">ISO Standard (2024-02-05)</enumerationValue>
+                    <enumerationValue key="iso_with_time">ISO with Time (2024-02-05 15:30)</enumerationValue>
+                    <enumerationValue key="written_short">Written Short (Feb 05, 2024)</enumerationValue>
+                    <enumerationValue key="written_full">Written Full (February 5th, 2024)</enumerationValue>
+                    <enumerationValue key="written_with_day">With Day (Mon, Feb 05, 2024)</enumerationValue>
+                    <enumerationValue key="written_full_day">Full Day (Monday, February 5, 2024)</enumerationValue>
+                    <enumerationValue key="time_12h">Time Only 12h (3:30 PM)</enumerationValue>
+                    <enumerationValue key="time_24h">Time Only 24h (15:30)</enumerationValue>
+                </enumerationValues>
+            </property>
+            
+            <property key="dateFormat" type="string" required="false">
+                <caption>Custom Format Override</caption>
+                <description>Optional: Override preset with custom format pattern (e.g., 'EEEE, MMMM do, yyyy' for 'Monday, February 5th, 2024'). Leave empty to use preset.</description>
+            </property>
+            
+            <property key="showDayOfWeek" type="enumeration" defaultValue="abbreviated">
+                <caption>Show Day of Week in Input</caption>
+                <description>Display day of week before the date in input field</description>
+                <enumerationValues>
+                    <enumerationValue key="none">None</enumerationValue>
+                    <enumerationValue key="abbreviated">Abbreviated (e.g., Mon)</enumerationValue>
+                    <enumerationValue key="full">Full (e.g., Monday)</enumerationValue>
+                </enumerationValues>
+            </property>
+            
+            <property key="locale" type="enumeration" defaultValue="enUS">
+                <caption>Locale</caption>
+                <description>Localization setting</description>
+                <enumerationValues>
+                    <enumerationValue key="enUS">English (US)</enumerationValue>
+                    <enumerationValue key="enGB">English (GB)</enumerationValue>
+                    <enumerationValue key="es">Spanish</enumerationValue>
+                    <enumerationValue key="fr">French</enumerationValue>
+                    <enumerationValue key="de">German</enumerationValue>
+                    <enumerationValue key="nl">Dutch</enumerationValue>
+                    <enumerationValue key="it">Italian</enumerationValue>
+                    <enumerationValue key="pt">Portuguese</enumerationValue>
+                    <enumerationValue key="ja">Japanese</enumerationValue>
+                    <enumerationValue key="zh">Chinese</enumerationValue>
+                </enumerationValues>
+            </property>
+            
+            <property key="excludeDates" type="expression" required="false">
+                <caption>Exclude Dates Expression</caption>
+                <description>Expression to determine excluded dates (returns comma-separated ISO dates)</description>
+                <returnType type="String"/>
+            </property>
+            
+            <property key="includeDates" type="expression" required="false">
+                <caption>Include Dates Expression</caption>
+                <description>Expression to determine included dates (returns comma-separated ISO dates)</description>
+                <returnType type="String"/>
+            </property>
+        </propertyGroup>
+        
+        <!-- UI and Display Customization -->
+        <propertyGroup caption="UI and Display">
+            <property key="label" type="string" required="true">
+                <caption>Label</caption>
+                <description>Accessible label for the date picker</description>
+            </property>
+            
+            <property key="labelPosition" type="enumeration" defaultValue="top">
+                <caption>Label Position</caption>
+                <description>Position of the label relative to the input</description>
+                <enumerationValues>
+                    <enumerationValue key="top">Above</enumerationValue>
+                    <enumerationValue key="left">Left</enumerationValue>
+                </enumerationValues>
+            </property>
+            
+            <property key="minWidth" type="integer" defaultValue="200">
+                <caption>Minimum Width (px)</caption>
+                <description>Minimum width of the date picker input in pixels</description>
+            </property>
+            
+            <property key="maxWidth" type="integer" defaultValue="400">
+                <caption>Maximum Width (px)</caption>
+                <description>Maximum width of the date picker input in pixels</description>
+            </property>
+            
+            <property key="placeholderText" type="string" required="false">
+                <caption>Placeholder Text</caption>
+                <description>Placeholder text for the input</description>
+            </property>
+            
+            <property key="containerClassName" type="string" required="false">
+                <caption>Container CSS Class</caption>
+                <description>Custom CSS class for the container element</description>
+            </property>
+            
+            <property key="labelClassName" type="string" required="false">
+                <caption>Label CSS Class</caption>
+                <description>Custom CSS class for the label element</description>
+            </property>
+            
+            <property key="className" type="string" required="false">
+                <caption>Input CSS Class</caption>
+                <description>Custom CSS class for the input element</description>
+            </property>
+            
+            <property key="calendarClassName" type="string" required="false">
+                <caption>Calendar CSS Class</caption>
+                <description>Custom CSS class for the calendar popup</description>
+            </property>
+            
+            <property key="inline" type="boolean" defaultValue="false">
+                <caption>Inline Display</caption>
+                <description>Display calendar inline instead of popup</description>
+            </property>
+            
+            <property key="showIcon" type="boolean" defaultValue="true">
+                <caption>Show Calendar Icon</caption>
+                <description>Display calendar icon in input</description>
+            </property>
+            
+            <property key="iconPosition" type="enumeration" defaultValue="right">
+                <caption>Icon Position</caption>
+                <description>Position of the calendar icon</description>
+                <enumerationValues>
+                    <enumerationValue key="left">Left</enumerationValue>
+                    <enumerationValue key="right">Right</enumerationValue>
+                </enumerationValues>
+            </property>
+            
+            <property key="customIcon" type="string" required="false">
+                <caption>Custom Icon (SVG/HTML)</caption>
+                <description>Custom icon markup to replace default calendar icon</description>
+            </property>
+            
+            <property key="withPortal" type="boolean" defaultValue="false">
+                <caption>Use Portal</caption>
+                <description>Render calendar in a portal (better for mobile)</description>
+            </property>
+            
+            <property key="showMonthDropdown" type="boolean" defaultValue="false">
+                <caption>Show Month Dropdown</caption>
+                <description>Show dropdown for month selection</description>
+            </property>
+            
+            <property key="showYearDropdown" type="boolean" defaultValue="false">
+                <caption>Show Year Dropdown</caption>
+                <description>Show dropdown for year selection</description>
+            </property>
+            
+            <property key="scrollableYearDropdown" type="boolean" defaultValue="false">
+                <caption>Scrollable Year Dropdown</caption>
+                <description>Make year dropdown scrollable</description>
+            </property>
+            
+            <property key="yearDropdownItemNumber" type="integer" defaultValue="10">
+                <caption>Year Dropdown Range</caption>
+                <description>Number of years to show in dropdown</description>
+            </property>
+        </propertyGroup>
+        
+        <!-- Range Selection -->
+        <propertyGroup caption="Range Selection">
+            <property key="selectsRange" type="boolean" defaultValue="false">
+                <caption>Enable Range Selection</caption>
+                <description>Enable date range selection mode (uses Start/End Date Attributes instead of Date Attribute)</description>
+            </property>
+            
+            <property key="startDateAttribute" type="attribute" required="false">
+                <caption>Start Date Attribute</caption>
+                <description>For RANGE selection: Attribute for the start date (required when Range Selection enabled)</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            
+            <property key="endDateAttribute" type="attribute" required="false">
+                <caption>End Date Attribute</caption>
+                <description>For RANGE selection: Attribute for the end date (required when Range Selection enabled)</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+        </propertyGroup>
+        
+        <!-- Accessibility and Interaction -->
+        <propertyGroup caption="Accessibility and Interaction">
+            <property key="editable" type="enumeration" defaultValue="default">
+                <caption>Editable</caption>
+                <description>Control editability</description>
+                <enumerationValues>
+                    <enumerationValue key="default">Default</enumerationValue>
+                    <enumerationValue key="never">Never</enumerationValue>
+                </enumerationValues>
+            </property>
+            
+            <property key="readOnly" type="boolean" defaultValue="false">
+                <caption>Read Only</caption>
+                <description>Make input read-only</description>
+            </property>
+            
+            <property key="shouldCloseOnSelect" type="boolean" defaultValue="true">
+                <caption>Close on Select</caption>
+                <description>Close calendar when date is selected</description>
+            </property>
+            
+            <property key="showWeekNumbers" type="boolean" defaultValue="false">
+                <caption>Show Week Numbers</caption>
+                <description>Display week numbers in calendar</description>
+            </property>
+            
+            <property key="isClearable" type="boolean" defaultValue="true">
+                <caption>Clearable</caption>
+                <description>Show clear button to remove selection</description>
+            </property>
+            
+            <property key="autoFocus" type="boolean" defaultValue="false">
+                <caption>Auto Focus</caption>
+                <description>Automatically focus input on load</description>
+            </property>
+        </propertyGroup>
+        
+        <!-- Advanced Customization -->
+        <propertyGroup caption="Advanced">
+            <property key="highlightDates" type="expression" required="false">
+                <caption>Highlight Dates Expression</caption>
+                <description>Expression returning comma-separated ISO dates to highlight</description>
+                <returnType type="String"/>
+            </property>
+            
+            <property key="onChangeAction" type="action" required="false">
+                <caption>On Change Action</caption>
+                <description>Action triggered when date changes</description>
+            </property>
+            
+            <property key="onCalendarOpenAction" type="action" required="false">
+                <caption>On Calendar Open</caption>
+                <description>Action triggered when calendar opens</description>
+            </property>
+            
+            <property key="onCalendarCloseAction" type="action" required="false">
+                <caption>On Calendar Close</caption>
+                <description>Action triggered when calendar closes</description>
+            </property>
+            
+            <property key="updateOnClose" type="boolean" defaultValue="false">
+                <caption>Update on Close Only</caption>
+                <description>Defer attribute updates until calendar closes (useful for range selection to avoid validation errors)</description>
+            </property>
+            
+            <property key="fixedHeight" type="boolean" defaultValue="false">
+                <caption>Fixed Height Calendar</caption>
+                <description>Use fixed height for calendar</description>
+            </property>
+            
+            <property key="showPopperArrow" type="boolean" defaultValue="true">
+                <caption>Show Popper Arrow</caption>
+                <description>Show arrow on calendar popup</description>
+            </property>
+            
+            <property key="todayButton" type="string" required="false">
+                <caption>Today Button Text</caption>
+                <description>Text for today button (leave empty to hide)</description>
+            </property>
+            
+            <property key="weekDayFormat" type="enumeration" defaultValue="short">
+                <caption>Weekday Format</caption>
+                <description>Format for weekday headers</description>
+                <enumerationValues>
+                    <enumerationValue key="narrow">Narrow (M, T, W...)</enumerationValue>
+                    <enumerationValue key="short">Short (Mon, Tue...)</enumerationValue>
+                    <enumerationValue key="long">Long (Monday, Tuesday...)</enumerationValue>
+                </enumerationValues>
+            </property>
+            
+            <property key="monthsShown" type="integer" defaultValue="1">
+                <caption>Months Shown</caption>
+                <description>Number of months to display</description>
+            </property>
+            
+            <property key="showPreviousMonths" type="boolean" defaultValue="false">
+                <caption>Show Previous Months</caption>
+                <description>Show days from previous month</description>
+            </property>
+        </propertyGroup>
+    </properties>
+</widget>

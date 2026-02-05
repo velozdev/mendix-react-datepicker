@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.mendix-cache/
+*.mpk
+.DS_Store
+*.log
+coverage/
+.vscode/
+.idea/
